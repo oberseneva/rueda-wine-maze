@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>El Hilo de Ariadna — Подземный винный лабиринт Руэды</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background: #040203;
+            color: #f3e8d6;
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-gothic {
+            font-family: 'Cormorant Infant', Georgia, serif;
+        }
+
+        .cellar-frame {
+            background: linear-gradient(180deg, #13080b 0%, #070304 100%);
+            border: 1.5px solid rgba(180, 95, 24, 0.38);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.94), inset 0 1px 0 rgba(254, 240, 138, 0.08);
+        }
+
+        .parchment-card {
+            background: radial-gradient(circle at top left, #f7edd9 0%, #e7cfa1 78%, #d4b279 100%);
+            color: #241308;
+            border: 2px solid #8a4f20;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.9), inset 0 0 18px rgba(138, 79, 32, 0.16);
+        }
+
+        .btn-gold {
+            background: linear-gradient(90deg, #b45309 0%, #eab308 100%);
+            color: #1c0d03;
+            font-weight: 800;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-gold:active {
+            transform: scale(0.97);
+        }
+
+        .btn-back {
+            background: #231116;
+            border: 1.5px solid rgba(245, 158, 11, 0.55);
+            color: #fde68a;
+            font-weight: 800;
+            transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn-back:hover:not(:disabled) {
+            background: #361921;
+            border-color: #fbbf24;
+        }
+
+        .btn-back:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .btn-back:disabled {
+            opacity: 0.32;
+            cursor: not-allowed;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 1, 2, 0.88);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-up {
+            animation: fadeUp 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- КОМПАКТНАЯ ШАПКА -->
+    <header class="w-full max-w-5xl mx-auto px-2 sm:px-3 pt-2 pb-1 shrink-0">
+        <div class="cellar-frame rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-[#261117] border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-300" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3v3M8 7h8l1.5 11H6.5L8 7z" fill="#f59e0b" fill-opacity="0.25"/>
+                        <circle cx="12" cy="13" r="2.2" fill="#fef08a"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-gothic text-base sm:text-lg font-bold text-amber-200 leading-tight">
+                        El Hilo de Ariadna
+                    </h1>
+                    <p class="text-[10px] sm:text-[11px] text-amber-200/65 leading-tight">
+                        Bodegas Yllera • Вальядолид
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="soundToggleBtn" onclick="toggleSound()"
+                        class="px-2.5 py-1.5 rounded-xl bg-[#201015] hover:bg-[#311820] border border-amber-500/40 text-amber-200 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+                    <span id="soundIcon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="#fde68a" fill-opacity="0.3"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" stroke-linecap="round"/></svg></span>
+                    <span id="soundLabel" class="hidden sm:inline">Звук</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНАЯ ИГРОВАЯ ОБЛАСТЬ -->
+    <main class="w-full max-w-5xl mx-auto px-2 sm:px-3 py-1 flex-1 flex flex-col justify-start">
+
+        <!-- СТАРТОВЫЙ ЭКРАН -->
+        <section id="introView" class="my-auto max-w-xl mx-auto w-full animate-fade-up">
+            <div class="parchment-card rounded-3xl p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#5c1020]/15 text-[#5c1020] text-[11px] font-extrabold uppercase tracking-wider">
+                        Руэда • Кастилия и Леон
+                    </span>
+                    <span class="text-xs font-bold text-[#5c1020]">Глубина 20 м</span>
+                </div>
+                <h2 class="font-gothic text-2xl sm:text-3xl font-bold text-[#5c1020] leading-snug mb-2.5">
+                    Подземный винный лабиринт «El Hilo de Ariadna»
+                </h2>
+                <p class="text-xs sm:text-sm text-[#241308] leading-relaxed mb-3.5">
+                    Под тихими виноградниками Старой Кастилии веками скрывались десятки отдельных старинных погребов: разные владельцы высекали их в грунте и выкладывали кирпичом, чтобы молодое вино могло взрослеть в тишине и полумраке. Со временем семья Йера соединила эти погреба ходами и назвала маршрут по подземным галереям «Нитью Ариадны» — в честь греческого мифа о золотой нити, выводящей путника из запутанного лабиринта к свету и празднику.
+                </p>
+                <div class="rounded-2xl bg-[#5c1020]/10 p-3 sm:p-3.5 border border-[#8a4f20]/30 text-xs sm:text-sm text-[#241308] leading-relaxed mb-5">
+                    Спустись в тёмные кирпичные своды XV века под Руэдой с кованым фонарём в руке. Исследуй подземные галереи с рядами дубовых бочек, читай таблички о винах Руэды, обходи тупиковые рукава и найди выход в зал <em>Nochebuena</em>.
+                </div>
+                <button type="button" onclick="startGame()" class="btn-gold w-full py-3 px-5 rounded-2xl text-sm sm:text-base cursor-pointer">
+                    Войти в лабиринт с фонарём ➔
+                </button>
+            </div>
+        </section>
+
+        <!-- ИГРОВАЯ СЦЕНА -->
+        <section id="playView" class="hidden flex-col gap-2 w-full animate-fade-up pb-2">
+
+            <!-- 1. ПОЛНОСТЬЮ СВОБОДНЫЙ ОТ ПЕРЕКРЫТИЙ ИГРОВОЙ ХОЛСТ -->
+            <div class="cellar-frame rounded-2xl p-1.5 sm:p-2">
+                <div id="canvasWrapper" class="relative w-full h-[42vh] min-h-[225px] max-h-[520px] sm:h-[50vh] rounded-xl overflow-hidden bg-[#020102]">
+                    <canvas id="cellarCanvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+                </div>
+            </div>
+
+            <!-- 2. НИЖНЯЯ ПАНЕЛЬ (СЛЕВА КНОПКИ И СТАТИСТИКА, СПРАВА МИНИ-КАРТА + ОВЕРЛЕЙ СПРАВКИ О ВИНЕ НА ВСЮ ВЫСОТУ ТЕКСТА) -->
+            <div class="relative cellar-frame rounded-2xl p-2 sm:p-2.5 min-h-[148px] sm:min-h-[160px] flex items-stretch justify-between gap-2.5">
+                <!-- Левая колонка: кнопки «↶ Назад», «Пройти заново» и вся статистика в одном месте -->
+                <div id="controlsLeftCol" class="flex flex-col justify-between gap-2 flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="backBtn" onclick="stepBack()" disabled
+                                class="btn-back px-3.5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer">
+                            ↶ Назад
+                        </button>
+                        <button type="button" onclick="resetGame()"
+                                class="px-3 py-2 rounded-xl bg-black/65 hover:bg-black/90 border border-amber-500/35 text-amber-200/85 hover:text-amber-200 text-xs sm:text-sm font-bold cursor-pointer transition">
+                            Пройти заново
+                        </button>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/65 border border-amber-500/35 text-[11px] font-bold text-amber-200">
+                            <span>Табличек:</span>
+                            <span id="hudStats" class="text-amber-300">0/11</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-amber-200/75 px-0.5">
+                            <span>Шагов: <strong id="stepCounterText" class="text-amber-200">0</strong></span>
+                            <span>Тупиков: <strong id="deadEndCounterText" class="text-red-400">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: аккуратный квадратный блок с мини-картой лабиринта -->
+                <div id="controlsRightCol" class="shrink-0 rounded-xl bg-[#090406] border border-amber-500/45 p-1.5 flex flex-col items-center justify-center">
+                    <canvas id="miniMapCanvas" width="112" height="112" class="w-[88px] h-[88px] sm:w-[104px] sm:h-[104px] block"></canvas>
+                    <div class="w-full flex items-center justify-between text-[9px] text-amber-200/70 px-0.5 pt-0.5 font-bold">
+                        <span>Нить</span>
+                        <span class="text-red-400">✕ тупик</span>
+                    </div>
+                </div>
+
+                <!-- 3. СПРАВКА О ВИНЕ (АВТОМАТИЧЕСКИ РАСКРЫВАЕТСЯ ВНИЗ НА ВСЮ ВЫСОТУ ТЕКСТА БЕЗ СКРОЛЛА) -->
+                <div id="plaqueDrawer" class="hidden w-full h-auto min-h-full parchment-card rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between gap-2 animate-fade-up">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <span id="plaqueTag" class="inline-block px-2 py-0.5 rounded-full bg-[#5c1020]/15 text-[#5c1020] text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider"></span>
+                                <h3 id="plaqueTitle" class="font-gothic text-base sm:text-xl font-bold text-[#5c1020] mt-0.5 leading-tight"></h3>
+                            </div>
+                            <button type="button" onclick="closePlaqueDrawer()" aria-label="Закрыть справку о вине"
+                                    class="w-7 h-7 rounded-lg bg-[#5c1020]/15 hover:bg-[#5c1020]/25 text-[#5c1020] font-extrabold text-xs flex items-center justify-center shrink-0 cursor-pointer transition">
+                                ✕
+                            </button>
+                        </div>
+                        <p id="plaqueBody" class="text-[11px] sm:text-xs text-[#241308] leading-snug mt-1"></p>
+                    </div>
+                    <div id="plaqueNote" class="rounded-lg bg-[#5c1020]/10 border-l-3 border-[#8a4f20] px-2.5 py-1 text-[10px] sm:text-[11px] text-[#241308] leading-tight"></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ФИНАЛЬНОЕ ОКНО ПОБЕДЫ С ПОЛНОЙ КАРТОЙ ЛАБИРИНТА -->
+    <div id="victoryModal" class="modal-backdrop hidden" onclick="closeVictoryModal()">
+        <div class="parchment-card rounded-3xl max-w-lg w-full p-5 sm:p-6 animate-fade-up" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#5c1020]/15 text-[#5c1020] text-[11px] font-extrabold uppercase tracking-wider">
+                    ¡Feliz Navidad • Nochebuena!
+                </span>
+                <span class="text-xs font-bold text-[#5c1020]">El Hilo de Ariadna</span>
+            </div>
+            <h3 class="font-gothic text-2xl sm:text-3xl font-bold text-[#5c1020] mb-2 leading-snug">
+                Выход из лабиринта Руэды найден!
+            </h3>
+            <p class="text-xs sm:text-sm text-[#241308] leading-relaxed mb-3">
+                Нить Ариадны вывела тебя сквозь подземные галереи XV века в дегустационный свод, где к праздничному столу <em>Nochebuena</em> уже подано охлаждённое вино <em>Verdejo</em> из погребов Руэды.
+            </p>
+
+            <!-- Полная раскрытая карта лабиринта -->
+            <div class="rounded-2xl bg-[#160b0e] border-2 border-[#8a4f20] p-2.5 mb-3 flex flex-col items-center">
+                <canvas id="fullMazeCanvas" width="240" height="240" class="w-[176px] h-[176px] sm:w-[204px] sm:h-[204px] block"></canvas>
+                <div class="flex items-center gap-4 text-[10px] text-amber-200/80 mt-1.5 font-bold">
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></i> Путь Ариадны</span>
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></i> Выход</span>
+                    <span class="text-red-400">✕ Тупики</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center mb-4">
+                <div class="rounded-xl bg-[#5c1020]/10 border border-[#8a4f20]/30 p-2">
+                    <div id="statSteps" class="text-base font-extrabold text-[#5c1020]">0</div>
+                    <div class="text-[10px] font-bold text-[#4a2812]">Шагов сделано</div>
+                </div>
+                <div class="rounded-xl bg-[#5c1020]/10 border border-[#8a4f20]/30 p-2">
+                    <div id="statDeadEnds" class="text-base font-extrabold text-[#5c1020]">0</div>
+                    <div class="text-[10px] font-bold text-[#4a2812]">Тупиков найдено</div>
+                </div>
+                <div class="rounded-xl bg-[#5c1020]/10 border border-[#8a4f20]/30 p-2">
+                    <div id="statPlaques" class="text-base font-extrabold text-[#5c1020]">0/11</div>
+                    <div class="text-[10px] font-bold text-[#4a2812]">Табличек изучено</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button type="button" onclick="resetGame()" class="btn-gold flex-1 py-2.5 px-4 rounded-2xl text-sm cursor-pointer">
+                    Пройти заново
+                </button>
+                <button type="button" onclick="closeVictoryModal()" class="px-4 py-2.5 rounded-2xl bg-[#5c1020] text-amber-100 font-bold text-sm cursor-pointer">
+                    Осмотреть зал
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. ДЕЛИКАТНЫЙ ЗВУК МАЛЕНЬКОГО ФИТИЛЯ В ФОНАРЕ И КАПЕЛЬ ПОГРЕБА (WEB AUDIO API)
+              - Без непрерывного воздушного шума («ветра») и без шума при движении руки.
+              - Чистая тишина подземелья с очень тихими, мягкими, непериодичными
+                микро-потрескиваниями маленького фитиля за стеклом (500–1400 Гц).
+              - Редкая тихая капля воды в своде и полная тишина при проходе через двери.
+           ===================================================================== */
+        const SoundFX = {
+            ctx: null,
+            enabled: true,
+            ambientRunning: false,
+            fireLoopSource: null,
+            fireMasterGain: null,
+            dripTimer: null,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            },
+
+            // Генерирует бесшовный 10-секундный буфер: абсолютная тишина между редкими,
+            // очень мягкими и тёплыми микро-потрескиваниями маленького фитиля (500–1400 Гц)
+            _createRealisticFireLoopBuffer(seconds = 10) {
+                const sampleRate = this.ctx.sampleRate;
+                const length = Math.floor(sampleRate * seconds);
+                const buffer = this.ctx.createBuffer(1, length, sampleRate);
+                const out = buffer.getChannelData(0);
+
+                // Непрерывный шум полностью исключён — фон остаётся идеально тихим.
+                // Пуассоновский поток редких, мягких микро-искр фитиля (~1.4 события/сек)
+                let pos = Math.floor(sampleRate * 0.45);
+                while (pos < length - Math.floor(sampleRate * 0.06)) {
+                    const u = Math.max(0.0001, Math.random());
+                    const gapSec = -Math.log(u) / 1.45;
+                    pos += Math.max(Math.floor(sampleRate * 0.09), Math.floor(gapSec * sampleRate));
+                    if (pos >= length - Math.floor(sampleRate * 0.05)) break;
+
+                    // Иногда крошечный двойной микро-треск волокна фитиля
+                    const burstCount = Math.random() < 0.24 ? 2 : 1;
+                    let subPos = pos;
+
+                    for (let b = 0; b < burstCount; b++) {
+                        // Более мягкая длительность (5–15 мс), чтобы не звучало как сухой щелчок
+                        const durSec = 0.005 + Math.random() * 0.010;
+                        const grainLen = Math.floor(sampleRate * durSec);
+                        if (subPos + grainLen >= length) break;
+
+                        // Тёплый низко-средний диапазон (520–1380 Гц) без резкого шипения
+                        const freq = 520 + Math.random() * 860;
+                        const q = 1.6 + Math.random() * 1.8;
+                        const w0 = (2 * Math.PI * freq) / sampleRate;
+                        const alpha = Math.sin(w0) / (2 * q);
+                        const cosW0 = Math.cos(w0);
+
+                        const b0c = alpha;
+                        const b2c = -alpha;
+                        const a0c = 1 + alpha;
+                        const a1c = -2 * cosW0;
+                        const a2c = 1 - alpha;
+
+                        let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+                        // Деликатная амплитуда, чтобы звук был камерным и ненавязчивым
+                        const amp = Math.pow(Math.random(), 1.9) * 0.14 + 0.02;
+
+                        for (let j = 0; j < grainLen; j++) {
+                            const tNorm = j / grainLen;
+                            // Плавная атака и мягкое затухание внутри стеклянного колпака
+                            const attack = Math.min(1, j / Math.max(8, grainLen * 0.18));
+                            const env = Math.pow(1 - tNorm, 2.1) * attack;
+                            const x0 = (Math.random() * 2 - 1) * env;
+                            const y0 = (b0c * x0 + b2c * x2 - a1c * y1 - a2c * y2) / a0c;
+                            x2 = x1; x1 = x0;
+                            y2 = y1; y1 = y0;
+
+                            const idx = (subPos + j) % length;
+                            out[idx] += y0 * amp;
+                        }
+
+                        subPos += grainLen + Math.floor(sampleRate * (0.014 + Math.random() * 0.026));
+                    }
+                }
+
+                return buffer;
+            },
+
+            startAmbient() {
+                if (!this.enabled || !state.started || state.victoryModalOpen) return;
+                this.init();
+                if (!this.ctx || this.ambientRunning) return;
+
+                try {
+                    const now = this.ctx.currentTime;
+                    const fireBuffer = this._createRealisticFireLoopBuffer(10);
+
+                    const src = this.ctx.createBufferSource();
+                    src.buffer = fireBuffer;
+                    src.loop = true;
+
+                    // Мягкий фильтр стеклянного корпуса фонаря (срезает резкие верха)
+                    const glassFilter = this.ctx.createBiquadFilter();
+                    glassFilter.type = 'lowpass';
+                    glassFilter.frequency.setValueAtTime(1450, now);
+                    glassFilter.Q.setValueAtTime(0.6, now);
+
+                    const masterGain = this.ctx.createGain();
+                    masterGain.gain.setValueAtTime(0.0001, now);
+                    // Приглушённая, камерная громкость (~22% от прежней)
+                    masterGain.gain.linearRampToValueAtTime(0.14, now + 0.5);
+
+                    src.connect(glassFilter);
+                    glassFilter.connect(masterGain);
+                    masterGain.connect(this.ctx.destination);
+
+                    src.start(now);
+
+                    this.fireLoopSource = src;
+                    this.fireMasterGain = masterGain;
+                    this.ambientRunning = true;
+
+                    // Редкая тихая одиночная капля воды в сводах погреба (раз в 9–16 секунд)
+                    const scheduleDrip = () => {
+                        if (!this.ambientRunning || !this.enabled) return;
+                        this._playCellarDrip();
+                        const nextDelay = 9000 + Math.random() * 7000;
+                        this.dripTimer = setTimeout(scheduleDrip, nextDelay);
+                    };
+                    this.dripTimer = setTimeout(scheduleDrip, 6500);
+                } catch (_) {}
+            },
+
+            stopAmbient() {
+                if (this.dripTimer) {
+                    clearTimeout(this.dripTimer);
+                    this.dripTimer = null;
+                }
+                if (this.ctx && this.fireMasterGain) {
+                    try {
+                        const now = this.ctx.currentTime;
+                        this.fireMasterGain.gain.cancelScheduledValues(now);
+                        this.fireMasterGain.gain.setTargetAtTime(0.0001, now, 0.08);
+                    } catch (_) {}
+                }
+                const srcToStop = this.fireLoopSource;
+                this.fireLoopSource = null;
+                this.fireMasterGain = null;
+                this.ambientRunning = false;
+
+                setTimeout(() => {
+                    try {
+                        if (srcToStop) srcToStop.stop();
+                    } catch (_) {}
+                }, 220);
+            },
+
+            // Движение фонаря рукой больше не создаёт шума ветра
+            onLanternMove() {},
+
+            _playCellarDrip() {
+                if (!this.ctx || !this.enabled) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(760, now);
+                    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.045);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(0.016, now + 0.006);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.058);
+                } catch (_) {}
+            },
+
+            tone(freq, dur = 0.16, type = 'sine', vol = 0.045, delay = 0) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur + 0.015);
+                } catch (_) {}
+            },
+
+            // Обычные переходы через двери и возврат назад полностью бесшумны
+            step() {},
+
+            gateCreak() {},
+
+            deadEndThud() {
+                if (!this.enabled) return;
+                // Мягкий приглушённый двойной тон (E4 -> C4)
+                this.tone(329.63, 0.16, 'sine', 0.045, 0);
+                this.tone(261.63, 0.22, 'sine', 0.04, 0.11);
+            },
+
+            plaqueOpen() {
+                if (!this.enabled) return;
+                // Тёплый двойной перезвон (C5 -> E5)
+                this.tone(523.25, 0.18, 'sine', 0.048, 0);
+                this.tone(659.25, 0.24, 'sine', 0.048, 0.09);
+            },
+
+            plaqueClose() {},
+
+            victory() {
+                this.stopAmbient();
+                if (!this.enabled) return;
+                // Праздничный тёплый аккорд (C5 - E5 - G5 - B5)
+                [523.25, 659.25, 783.99, 987.77].forEach((f, i) => {
+                    this.tone(f, 0.65, 'sine', 0.055, i * 0.095);
+                });
+            }
+        };
+
+        function updateSoundUI() {
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+            if (!icon) return;
+            if (SoundFX.enabled) {
+                icon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="#fde68a" fill-opacity="0.3"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" stroke-linecap="round"/></svg>`;
+                if (label) label.textContent = 'Звук';
+            } else {
+                icon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6" stroke-linecap="round"/></svg>`;
+                if (label) label.textContent = 'Без звука';
+            }
+        }
+
+        function toggleSound() {
+            SoundFX.enabled = !SoundFX.enabled;
+            if (SoundFX.enabled) {
+                SoundFX.tone(440, 0.14, 'sine', 0.05);
+                if (state.started && !state.victoryModalOpen) {
+                    SoundFX.startAmbient();
+                }
+            } else {
+                SoundFX.stopAmbient();
+            }
+            updateSoundUI();
+        }
+
+        /* =====================================================================
+           2. ТАБЛИЧКИ ТОЛЬКО О ВИНАХ И ВИНОДЕЛИИ РУЭДЫ (11 ШТ.)
+           ===================================================================== */
+        const WINE_PLAQUES = [
+            {
+                id: 'verdejo',
+                tag: 'Автохтонный сорт • D.O. Rueda',
+                title: 'Verdejo — душа белых вин Руэды',
+                body: 'Сорт Вердехо выращивают на каменистых плато Руэды с XI века, со времён короля Альфонсо VI. Вина из него отличаются сочной структурой, ароматами горного фенхеля, белого персика, цедры лайма и благородной миндальной горчинкой в послевкусии.',
+                note: 'Охлаждённый Verdejo идеально сопровождает морепродукты, запечённую рыбу и сыры Кастилии.'
+            },
+            {
+                id: 'sobre_lias',
+                tag: 'Технология выдержки',
+                title: 'Crianza sobre lías — выдержка на тонком осадке',
+                body: 'После брожения вино оставляют в дубовых бочках на тонком дрожжевом осадке и регулярно проводят батонаж — бережное перемешивание. Это придаёт Verdejo шелковистую текстуру и ноты печёного яблока, бриоши и жареного фундука.',
+                note: 'Такие кюве способны развиваться в темноте погреба от 5 до 10 лет.'
+            },
+            {
+                id: 'dorado',
+                tag: 'Исторический стиль Руэды',
+                title: 'Rueda Dorado — золотое креплёное вино',
+                body: 'Легендарное вино, которое когда-то подавали при дворе Католических королей. Его выдерживают в стеклянных дамиджанах на солнце, а затем годами в дубовых бочках методом солера, получая янтарный цвет и букет грецкого ореха, инжира и карамели.',
+                note: 'Rueda Dorado — редкая гастрономическая жемчужина региона.'
+            },
+            {
+                id: 'yllera_mudejar',
+                tag: 'Погреба XV века',
+                title: 'Подземные галереи Bodegas Yllera',
+                body: 'На глубине около 20 метров под Руэдой сохранилась сеть кирпичных сводов XV века в стиле мудехар. Круглый год здесь держится естественная температура 12–14 °C и высокая влажность без всяких приборов.',
+                note: 'Вентиляционные шахты «zarceras» выводят углекислый газ брожения на поверхность.'
+            },
+            {
+                id: 'oak_barrels',
+                tag: 'Дуб и «доля ангелов»',
+                title: 'Французский и американский дуб в бодеге',
+                body: 'Горизонтальные ряды бочек на деревянных лагах позволяют вину медленно дышать через микропоры клёпки. За год около 2–3% объёма испаряется сквозь дерево — виноделы называют это «долей ангелов».',
+                note: 'Лёгкий обжиг дуба добавляет вину оттенки ванили, белого перца и тостов.'
+            },
+            {
+                id: 'espumoso',
+                tag: 'Игристое Rueda Espumoso',
+                title: 'Традиционный метод и деревянные пюпитры',
+                body: 'Игристые вина Руэды создают по классическому методу вторичного брожения в бутылке минимум 9 месяцев. На наклонных пюпитрах бутылки ежедневно поворачивают (ремюаж), сводя осадок к горлышку.',
+                note: 'Высокая природная кислотность Verdejo делает Rueda Espumoso особенно свежим и звонким.'
+            },
+            {
+                id: 'cascajo',
+                tag: 'Терруар плато Дуэро',
+                title: 'Галечные почвы «cascajo»',
+                body: 'Виноградники Руэды лежат на высоте 700–850 метров над уровнем моря на аллювиальных галечных почвах. Днём камни накапливают солнечное тепло, а ночью мягко отдают его лозам, обеспечивая равномерное созревание ягод.',
+                note: 'Бедные каменистые почвы заставляют корни лозы уходить на многие метры вглубь.'
+            },
+            {
+                id: 'night_harvest',
+                tag: 'Сбор урожая в сентябре',
+                title: 'Ночной сбор винограда в Руэде',
+                body: 'Чтобы сохранить яркую ароматику и хрустящую кислотность белого винограда, сбор в Руэде ведут ночью при температуре около 10–12 °C. Прохладные ягоды попадают на винодельню без малейшего окисления.',
+                note: 'Ночной сбор стал золотым стандартом аппелласьона D.O. Rueda.'
+            },
+            {
+                id: 'sauvignon',
+                tag: 'Белые сорта региона',
+                title: 'Sauvignon Blanc на высоких плато',
+                body: 'Наряду с Verdejo в Руэде великолепно раскрывается Совиньон Блан. Резкие перепады дневных и ночных температур формируют в нём выразительные ноты крыжовника, маракуйи и свежескошенной травы.',
+                note: 'Купажи Verdejo и Sauvignon Blanc сочетают объём и взрывную свежесть.'
+            },
+            {
+                id: 'foudres',
+                tag: 'Старинные резервуары',
+                title: 'Исполинские дубовые фудеры',
+                body: 'В крупных бочках-фудерах объёмом в несколько тысяч литров площадь соприкосновения вина с деревом меньше, чем в стандартных барриках. Это позволяет бережно округлить вкус вина, сохранив чистый сортовой аромат.',
+                note: 'Массивные донца фудеров укреплены дубовыми брусьями-распорками.'
+            },
+            {
+                id: 'do_1980',
+                tag: 'История аппелласьона',
+                title: 'D.O. Rueda — старейшее D.O. Кастилии и Леона',
+                body: 'Наименование по происхождению Rueda было утверждено 12 января 1980 года и стало первым в автономном сообществе Кастилия и Леон, закрепив строгие правила урожайности и качества вин.',
+                note: 'Сегодня белые вина Руэды считаются эталоном белых вин Испании.'
+            }
+        ];
+
+        /* =====================================================================
+           3. СЕТКА ЛАБИРИНТА 6x6 С НЕСКОЛЬКИМИ ГЛУБОКИМИ ТУПИКОВЫМИ ВЕТВЯМИ
+              И ОДНИМ ИСТИННЫМ ВЫХОДОМ
+              Направления: 0 = Север (N), 1 = Восток (E), 2 = Юг (S), 3 = Запад (W)
+           ===================================================================== */
+        const GRID_SIZE = 6;
+        const DIR_DX = [0, 1, 0, -1];
+        const DIR_DY = [-1, 0, 1, 0];
+
+        const MAZE_EDGES = [
+            // Главный путь к выходу (5,0)
+            [[0,5],[0,4]], [[0,4],[1,4]], [[1,4],[1,3]], [[1,3],[2,3]],
+            [[2,3],[2,2]], [[2,2],[3,2]], [[3,2],[3,1]], [[3,1],[4,1]],
+            [[4,1],[4,2]], [[4,2],[5,2]], [[5,2],[5,1]], [[5,1],[5,0]],
+
+            // Тупиковая ветвь A (западный рукав, 3 шага)
+            [[0,4],[0,3]], [[0,3],[0,2]], [[0,2],[0,1]],
+
+            // Тупиковая ветвь B (южный рукав, 3-4 шага)
+            [[1,4],[2,4]], [[2,4],[3,4]], [[3,4],[3,5]], [[2,4],[2,5]],
+
+            // Тупиковая ветвь C (северо-западная петля-тупик, 3 шага)
+            [[2,2],[1,2]], [[1,2],[1,1]], [[1,1],[2,1]],
+
+            // Тупиковая ветвь D (юго-восточный рукав, 3-4 шага)
+            [[4,2],[4,3]], [[4,3],[4,4]], [[4,4],[5,4]], [[5,4],[5,5]],
+
+            // Тупиковая ветвь E (северный обманный ход у финиша, 2 шага)
+            [[3,1],[3,0]], [[3,0],[4,0]]
+        ];
+
+        const START_CELL = { x: 0, y: 5, dir: 0 };
+        const EXIT_CELL = { x: 5, y: 0 };
+
+        const mazeGrid = [];
+        for (let y = 0; y < GRID_SIZE; y++) {
+            const row = [];
+            for (let x = 0; x < GRID_SIZE; x++) {
+                row.push({
+                    x,
+                    y,
+                    open: [false, false, false, false],
+                    plaqueId: null,
+                    isExit: (x === EXIT_CELL.x && y === EXIT_CELL.y)
+                });
+            }
+            mazeGrid.push(row);
+        }
+
+        MAZE_EDGES.forEach(([[x1, y1], [x2, y2]]) => {
+            if (x2 === x1 && y2 === y1 - 1) {
+                mazeGrid[y1][x1].open[0] = true;
+                mazeGrid[y2][x2].open[2] = true;
+            } else if (x2 === x1 + 1 && y2 === y1) {
+                mazeGrid[y1][x1].open[1] = true;
+                mazeGrid[y2][x2].open[3] = true;
+            } else if (x2 === x1 && y2 === y1 + 1) {
+                mazeGrid[y1][x1].open[2] = true;
+                mazeGrid[y2][x2].open[0] = true;
+            } else if (x2 === x1 - 1 && y2 === y1) {
+                mazeGrid[y1][x1].open[3] = true;
+                mazeGrid[y2][x2].open[1] = true;
+            }
+        });
+
+        const PLAQUE_PLACEMENTS = [
+            { x: 0, y: 5, id: 'yllera_mudejar' },
+            { x: 0, y: 2, id: 'dorado' },
+            { x: 0, y: 1, id: 'cascajo' },
+            { x: 1, y: 3, id: 'verdejo' },
+            { x: 3, y: 5, id: 'oak_barrels' },
+            { x: 2, y: 5, id: 'night_harvest' },
+            { x: 2, y: 1, id: 'espumoso' },
+            { x: 3, y: 2, id: 'sobre_lias' },
+            { x: 5, y: 5, id: 'sauvignon' },
+            { x: 4, y: 0, id: 'foudres' },
+            { x: 5, y: 1, id: 'do_1980' }
+        ];
+
+        PLAQUE_PLACEMENTS.forEach((p) => {
+            mazeGrid[p.y][p.x].plaqueId = p.id;
+        });
+
+        /* =====================================================================
+           4. СОСТОЯНИЕ ИГРЫ
+           ===================================================================== */
+        const state = {
+            started: false,
+            x: START_CELL.x,
+            y: START_CELL.y,
+            dir: START_CELL.dir,
+            history: [{ x: START_CELL.x, y: START_CELL.y, dir: START_CELL.dir }],
+            visited: new Set([`${START_CELL.x},${START_CELL.y}`]),
+            spotted: new Set(),
+            deadEnds: new Set(),
+            readPlaques: new Set(),
+            steps: 0,
+            lightNX: 0.5,
+            lightNY: 0.46,
+            hitRegions: [],
+            hoveredRegion: null,
+            victoryModalOpen: false,
+            activePlaqueId: null
+        };
+
+        function cellKey(x, y) {
+            return `${x},${y}`;
+        }
+
+        function getCell(x, y) {
+            if (x < 0 || y < 0 || x >= GRID_SIZE || y >= GRID_SIZE) return null;
+            return mazeGrid[y][x];
+        }
+
+        function evaluateCurrentCell() {
+            const cell = getCell(state.x, state.y);
+            if (!cell) return;
+            const key = cellKey(state.x, state.y);
+            state.visited.add(key);
+            state.spotted.delete(key);
+
+            let openCount = 0;
+            for (let d = 0; d < 4; d++) {
+                if (cell.open[d]) {
+                    openCount++;
+                    const nx = state.x + DIR_DX[d];
+                    const ny = state.y + DIR_DY[d];
+                    const nKey = cellKey(nx, ny);
+                    if (!state.visited.has(nKey)) {
+                        state.spotted.add(nKey);
+                    }
+                }
+            }
+
+            const isStart = (state.x === START_CELL.x && state.y === START_CELL.y);
+            if (openCount === 1 && !isStart && !cell.isExit) {
+                state.deadEnds.add(key);
+            }
+        }
+
+        function startGame() {
+            state.started = true;
+            document.getElementById('introView').classList.add('hidden');
+            const playView = document.getElementById('playView');
+            playView.classList.remove('hidden');
+            playView.classList.add('flex');
+            SoundFX.startAmbient();
+            evaluateCurrentCell();
+            resizeMainCanvas();
+            updateHUD();
+            drawMiniMap();
+        }
+
+        function resetGame() {
+            state.x = START_CELL.x;
+            state.y = START_CELL.y;
+            state.dir = START_CELL.dir;
+            state.history = [{ x: START_CELL.x, y: START_CELL.y, dir: START_CELL.dir }];
+            state.visited = new Set([cellKey(START_CELL.x, START_CELL.y)]);
+            state.spotted = new Set();
+            state.deadEnds = new Set();
+            state.readPlaques = new Set();
+            state.steps = 0;
+            state.lightNX = 0.5;
+            state.lightNY = 0.46;
+            state.hitRegions = [];
+            state.hoveredRegion = null;
+            state.victoryModalOpen = false;
+            state.activePlaqueId = null;
+
+            closePlaqueDrawer(true);
+            document.getElementById('victoryModal').classList.add('hidden');
+
+            if (state.started) {
+                SoundFX.startAmbient();
+            }
+
+            evaluateCurrentCell();
+            updateHUD();
+            drawMiniMap();
+        }
+
+        // Возвращает относительное направление ('left' | 'front' | 'right' | 'back') для абсолютного 0..3
+        function getRelativeSlot(absDir, facingDir) {
+            const rel = (absDir - facingDir + 4) % 4;
+            if (rel === 0) return 'front';
+            if (rel === 1) return 'right';
+            if (rel === 2) return 'back';
+            return 'left';
+        }
+
+        // Вычисляет угловой сдвиг камеры/луча по текущему положению фонаря (от -1 влево до +1 вправо)
+        function getLanternYaw(nx) {
+            return Math.max(-1, Math.min(1, (nx - 0.5) * 1.9));
+        }
+
+        function moveThroughDoor(absDir) {
+            const cell = getCell(state.x, state.y);
+            if (!cell || !cell.open[absDir]) return;
+
+            const nx = state.x + DIR_DX[absDir];
+            const ny = state.y + DIR_DY[absDir];
+            const nextCell = getCell(nx, ny);
+            if (!nextCell) return;
+
+            // Сохраняем направление движения и синхронизируем взгляд/карту точно с выбранным проходом
+            state.x = nx;
+            state.y = ny;
+            state.dir = absDir;
+            state.steps += 1;
+            state.history.push({ x: nx, y: ny, dir: absDir });
+
+            // Центрируем луч фонаря по новому коридору для точного совпадения взгляда и карты
+            state.lightNX = 0.5;
+            state.lightNY = 0.46;
+            state.hoveredRegion = null;
+
+            // Закрываем нижнюю справку при переходе в новую галерею
+            closePlaqueDrawer(true);
+
+            evaluateCurrentCell();
+            updateHUD();
+            drawMiniMap();
+
+            if (nextCell.isExit) {
+                SoundFX.victory();
+                openVictoryModal();
+            } else if (state.deadEnds.has(cellKey(nx, ny))) {
+                SoundFX.deadEndThud();
+            }
+        }
+
+        function stepBack() {
+            if (state.history.length <= 1 || state.victoryModalOpen) return;
+            state.history.pop();
+            const prev = state.history[state.history.length - 1];
+            state.x = prev.x;
+            state.y = prev.y;
+            // При возврате назад смотрим вдоль коридора, откуда пришли, чтобы дверь и карта совпадали
+            state.dir = prev.dir;
+            state.steps += 1;
+            state.lightNX = 0.5;
+            state.lightNY = 0.46;
+            state.hoveredRegion = null;
+            closePlaqueDrawer(true);
+            updateHUD();
+            drawMiniMap();
+        }
+
+        function openPlaqueDrawer(plaqueId) {
+            const data = WINE_PLAQUES.find((p) => p.id === plaqueId);
+            if (!data) return;
+            state.readPlaques.add(plaqueId);
+            state.activePlaqueId = plaqueId;
+            updateHUD();
+            SoundFX.plaqueOpen();
+
+            document.getElementById('plaqueTag').textContent = data.tag;
+            document.getElementById('plaqueTitle').textContent = data.title;
+            document.getElementById('plaqueBody').textContent = data.body;
+            document.getElementById('plaqueNote').textContent = data.note;
+
+            document.getElementById('controlsLeftCol').classList.add('hidden');
+            document.getElementById('controlsRightCol').classList.add('hidden');
+
+            const drawer = document.getElementById('plaqueDrawer');
+            drawer.classList.remove('hidden');
+        }
+
+        function closePlaqueDrawer() {
+            state.activePlaqueId = null;
+            document.getElementById('plaqueDrawer').classList.add('hidden');
+            document.getElementById('controlsLeftCol').classList.remove('hidden');
+            document.getElementById('controlsRightCol').classList.remove('hidden');
+        }
+
+        function openVictoryModal() {
+            state.victoryModalOpen = true;
+            document.getElementById('statSteps').textContent = String(state.steps);
+            document.getElementById('statDeadEnds').textContent = String(state.deadEnds.size);
+            document.getElementById('statPlaques').textContent = `${state.readPlaques.size}/${WINE_PLAQUES.length}`;
+            document.getElementById('victoryModal').classList.remove('hidden');
+            drawFullMazeVictory();
+        }
+
+        function closeVictoryModal() {
+            state.victoryModalOpen = false;
+            document.getElementById('victoryModal').classList.add('hidden');
+        }
+
+        function updateHUD() {
+            const hud = document.getElementById('hudStats');
+            if (hud) {
+                hud.textContent = `${state.readPlaques.size}/${WINE_PLAQUES.length}`;
+            }
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+                backBtn.disabled = state.history.length <= 1;
+            }
+            const stepText = document.getElementById('stepCounterText');
+            if (stepText) stepText.textContent = String(state.steps);
+
+            const deadEndText = document.getElementById('deadEndCounterText');
+            if (deadEndText) deadEndText.textContent = String(state.deadEnds.size);
+        }
+
+        /* =====================================================================
+           5. ОТРИСОВКА КРУПНОЙ СЦЕНЫ ОТ ПЕРВОГО ЛИЦА НА CANVAS 2D
+           ===================================================================== */
+        const mainCanvas = document.getElementById('cellarCanvas');
+        const ctx = mainCanvas.getContext('2d');
+
+        function resizeMainCanvas() {
+            const wrapper = document.getElementById('canvasWrapper');
+            if (!wrapper) return;
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            mainCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+            mainCanvas.height = Math.max(200, Math.floor(rect.height * dpr));
+        }
+
+        window.addEventListener('resize', () => {
+            if (state.started) resizeMainCanvas();
+        });
+
+        function drawArchwayDoor(ctx, pathFn, isGate, isHovered, isLit, isExitDoor) {
+            ctx.save();
+            pathFn();
+            ctx.fillStyle = isExitDoor ? '#1f1008' : '#030203';
+            ctx.fill();
+
+            ctx.lineWidth = isHovered ? 10 : 8;
+            ctx.strokeStyle = isHovered ? '#b45309' : '#592914';
+            ctx.stroke();
+
+            if (isLit || isHovered) {
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = isHovered ? '#fbbf24' : 'rgba(245, 158, 11, 0.45)';
+                ctx.stroke();
+            }
+
+            if (isGate) {
+                ctx.clip();
+                ctx.strokeStyle = isHovered ? '#a1a1aa' : '#52525b';
+                ctx.lineWidth = 3;
+                for (let gx = -90; gx <= 90; gx += 22) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, -160);
+                    ctx.lineTo(gx, 160);
+                    ctx.stroke();
+                }
+                ctx.beginPath();
+                ctx.moveTo(-110, -25);
+                ctx.lineTo(110, -25);
+                ctx.moveTo(-110, 35);
+                ctx.lineTo(110, 35);
+                ctx.stroke();
+            }
+
+            if (isExitDoor) {
+                ctx.clip();
+                const glow = ctx.createRadialGradient(0, 18, 4, 0, 18, 72);
+                glow.addColorStop(0, 'rgba(253, 224, 71, 0.72)');
+                glow.addColorStop(0.55, 'rgba(217, 119, 6, 0.28)');
+                glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(-100, -100, 200, 200);
+            }
+            ctx.restore();
+        }
+
+        function drawLargeSideBarrel(ctx, side, cx, cy, rx, ry, length) {
+            ctx.save();
+            const dir = side === 'left' ? 1 : -1;
+
+            const bodyGrad = ctx.createLinearGradient(cx, cy - ry, cx, cy + ry);
+            bodyGrad.addColorStop(0, '#783818');
+            bodyGrad.addColorStop(0.35, '#592811');
+            bodyGrad.addColorStop(0.75, '#3b1909');
+            bodyGrad.addColorStop(1, '#1e0c04');
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - ry);
+            ctx.quadraticCurveTo(cx + dir * length * 0.5, cy - ry * 1.08, cx + dir * length, cy - ry * 0.78);
+            ctx.lineTo(cx + dir * length, cy + ry * 0.78);
+            ctx.quadraticCurveTo(cx + dir * length * 0.5, cy + ry * 1.08, cx, cy + ry);
+            ctx.closePath();
+            ctx.fillStyle = bodyGrad;
+            ctx.fill();
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = '#1c0b04';
+            ctx.stroke();
+
+            // Клёпки вдоль бочки
+            ctx.strokeStyle = 'rgba(20, 8, 3, 0.65)';
+            ctx.lineWidth = 1.4;
+            [-0.55, -0.2, 0.2, 0.55].forEach((k) => {
+                ctx.beginPath();
+                ctx.moveTo(cx, cy + ry * k);
+                ctx.quadraticCurveTo(
+                    cx + dir * length * 0.5,
+                    cy + ry * k * 1.06,
+                    cx + dir * length,
+                    cy + ry * k * 0.78
+                );
+                ctx.stroke();
+            });
+
+            // Железные обручи
+            [0.14, 0.48, 0.84].forEach((t) => {
+                const bx = cx + dir * length * t;
+                const scale = 1 - t * 0.22;
+                ctx.beginPath();
+                ctx.moveTo(bx, cy - ry * scale * 1.03);
+                ctx.quadraticCurveTo(bx + dir * 7, cy, bx, cy + ry * scale * 1.03);
+                ctx.lineWidth = 5 * scale;
+                ctx.strokeStyle = '#27272a';
+                ctx.stroke();
+
+                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = '#71717a';
+                ctx.stroke();
+            });
+
+            // Переднее донце бочки
+            const headGrad = ctx.createRadialGradient(cx - dir * 4, cy - ry * 0.2, 4, cx, cy, ry);
+            headGrad.addColorStop(0, '#6e3315');
+            headGrad.addColorStop(1, '#2c1206');
+
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fillStyle = headGrad;
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#18181b';
+            ctx.stroke();
+
+            // Вертикальные доски донца
+            ctx.strokeStyle = 'rgba(18, 7, 2, 0.6)';
+            ctx.lineWidth = 1.3;
+            [-0.45, 0, 0.45].forEach((ox) => {
+                const xLine = cx + rx * ox;
+                const halfH = ry * Math.sqrt(Math.max(0, 1 - ox * ox));
+                ctx.beginPath();
+                ctx.moveTo(xLine, cy - halfH);
+                ctx.lineTo(xLine, cy + halfH);
+                ctx.stroke();
+            });
+
+            // Деревянная пробка
+            ctx.beginPath();
+            ctx.arc(cx, cy + ry * 0.12, Math.max(3.5, rx * 0.16), 0, Math.PI * 2);
+            ctx.fillStyle = '#291106';
+            ctx.fill();
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawBottleWallNiche(ctx, x, y, w, h, cols, rows) {
+            ctx.save();
+            ctx.fillStyle = '#090606';
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = '#5c2d16';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x, y, w, h);
+
+            const cw = w / cols;
+            const rh = h / rows;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const bx = x + c * cw + cw * 0.5;
+                    const by = y + r * rh + rh * 0.5;
+                    const rad = Math.min(cw, rh) * 0.34;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, rad, 0, Math.PI * 2);
+                    ctx.fillStyle = (r + c) % 2 === 0 ? '#18181b' : '#27272a';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(bx - rad * 0.28, by - rad * 0.28, rad * 0.28, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawWoodenPlaque(ctx, cx, cy, w, h, isRead, isHovered, isLit, isActive) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+            ctx.beginPath();
+            ctx.roundRect(cx - w * 0.5 + 3, cy - h * 0.5 + 4, w, h, 6);
+            ctx.fill();
+
+            const grad = ctx.createLinearGradient(cx - w * 0.5, cy - h * 0.5, cx + w * 0.5, cy + h * 0.5);
+            if (isRead) {
+                grad.addColorStop(0, '#c7a46b');
+                grad.addColorStop(1, '#9c7844');
+            } else {
+                grad.addColorStop(0, '#f6e7c6');
+                grad.addColorStop(1, '#d8b679');
+            }
+
+            ctx.beginPath();
+            ctx.roundRect(cx - w * 0.5, cy - h * 0.5, w, h, 6);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.lineWidth = (isHovered || isActive) ? 3 : 2;
+            ctx.strokeStyle = (isHovered || isActive) ? '#fef08a' : (isLit ? '#d97706' : '#78350f');
+            ctx.stroke();
+
+            ctx.fillStyle = '#451a03';
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => {
+                ctx.beginPath();
+                ctx.arc(cx + sx * (w * 0.5 - 6), cy + sy * (h * 0.5 - 6), 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.strokeStyle = '#5c1020';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - w * 0.28, cy - 6);
+            ctx.lineTo(cx + w * 0.28, cy - 6);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(92, 16, 32, 0.65)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - w * 0.34, cy + 2);
+            ctx.lineTo(cx + w * 0.34, cy + 2);
+            ctx.moveTo(cx - w * 0.22, cy + 9);
+            ctx.lineTo(cx + w * 0.22, cy + 9);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawCobwebs(ctx, W, H) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(214, 211, 209, 0.28)';
+            ctx.lineWidth = 1;
+
+            ctx.beginPath();
+            ctx.moveTo(0, H * 0.08);
+            ctx.quadraticCurveTo(W * 0.08, H * 0.14, W * 0.15, H * 0.28);
+            ctx.moveTo(0, H * 0.18);
+            ctx.quadraticCurveTo(W * 0.06, H * 0.21, W * 0.11, H * 0.29);
+            ctx.moveTo(W * 0.04, 0);
+            ctx.quadraticCurveTo(W * 0.07, H * 0.14, W * 0.15, H * 0.28);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(W, H * 0.08);
+            ctx.quadraticCurveTo(W * 0.92, H * 0.14, W * 0.85, H * 0.28);
+            ctx.moveTo(W, H * 0.18);
+            ctx.quadraticCurveTo(W * 0.94, H * 0.21, W * 0.89, H * 0.29);
+            ctx.moveTo(W * 0.96, 0);
+            ctx.quadraticCurveTo(W * 0.93, H * 0.14, W * 0.85, H * 0.28);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawBanquetHallInterior(ctx, W, H, time) {
+            ctx.save();
+            ctx.strokeStyle = '#85421f';
+            ctx.lineWidth = 18;
+            ctx.beginPath();
+            ctx.moveTo(W * 0.27, H * 0.68);
+            ctx.lineTo(W * 0.27, H * 0.36);
+            ctx.quadraticCurveTo(W * 0.5, H * 0.14, W * 0.73, H * 0.36);
+            ctx.lineTo(W * 0.73, H * 0.68);
+            ctx.stroke();
+
+            ctx.fillStyle = '#f3ead8';
+            ctx.strokeStyle = '#8a4f20';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(W * 0.31, H * 0.64);
+            ctx.lineTo(W * 0.69, H * 0.64);
+            ctx.lineTo(W * 0.75, H * 0.82);
+            ctx.lineTo(W * 0.25, H * 0.82);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            const flicker = Math.sin(time * 0.008) * 1.4;
+            [0.41, 0.59].forEach((rx) => {
+                const sx = W * rx;
+                const sy = H * 0.56;
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(sx - 4, sy, 8, H * 0.08);
+
+                const glow = ctx.createRadialGradient(sx, sy - 6, 1, sx, sy - 6, 36 + flicker);
+                glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+                glow.addColorStop(0.5, 'rgba(245, 158, 11, 0.35)');
+                glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(sx, sy - 6, 36 + flicker, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            [0.47, 0.53].forEach((gx) => {
+                const bx = W * gx;
+                const by = H * 0.59;
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.65)';
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(bx - 7, by);
+                ctx.lineTo(bx + 7, by);
+                ctx.lineTo(bx + 5, by + 13);
+                ctx.lineTo(bx - 5, by + 13);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(bx, by + 13);
+                ctx.lineTo(bx, by + 23);
+                ctx.stroke();
+            });
+
+            ctx.restore();
+        }
+
+        function drawFirstPersonLanternArm(ctx, W, H, lx, ly, time) {
+            ctx.save();
+            const anchorX = W * 0.66;
+            const anchorY = H * 1.03;
+            const dx = lx - W * 0.55;
+            const dy = ly - H * 0.65;
+            const angle = Math.max(-0.55, Math.min(0.48, dx / (W * 0.95)));
+            const shiftX = Math.max(-W * 0.06, Math.min(W * 0.05, dx * 0.08));
+            const shiftY = Math.max(-H * 0.05, Math.min(H * 0.04, dy * 0.07));
+
+            ctx.translate(anchorX + shiftX, anchorY + shiftY);
+            ctx.rotate(angle);
+
+            const scale = Math.min(W, H) / 360;
+            ctx.scale(scale, scale);
+
+            const sleeveGrad = ctx.createLinearGradient(0, 0, -45, -110);
+            sleeveGrad.addColorStop(0, '#140805');
+            sleeveGrad.addColorStop(1, '#3d1e14');
+            ctx.fillStyle = sleeveGrad;
+            ctx.strokeStyle = '#0d0402';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(46, 15);
+            ctx.lineTo(-14, -95);
+            ctx.lineTo(-50, -84);
+            ctx.lineTo(-10, 20);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#c68b63';
+            ctx.strokeStyle = '#3b1d0e';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(-52, -108, 34, 24, 9);
+            ctx.fill();
+            ctx.stroke();
+
+            const fx = -56;
+            const fy = -168;
+
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(fx, fy - 14, 10, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#291206';
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(fx - 26, fy + 4);
+            ctx.lineTo(fx + 26, fy + 4);
+            ctx.lineTo(fx + 14, fy - 8);
+            ctx.lineTo(fx - 14, fy - 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            const flicker = Math.sin(time * 0.012) * 2.2;
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.26)';
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(fx - 22, fy + 4);
+            ctx.lineTo(fx + 22, fy + 4);
+            ctx.lineTo(fx + 17, fy + 52);
+            ctx.lineTo(fx - 17, fy + 52);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            const fGlow = ctx.createRadialGradient(fx, fy + 28, 2, fx, fy + 28, 34 + flicker);
+            fGlow.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+            fGlow.addColorStop(0.45, 'rgba(245, 158, 11, 0.55)');
+            fGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = fGlow;
+            ctx.beginPath();
+            ctx.arc(fx, fy + 28, 34 + flicker, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath();
+            ctx.moveTo(fx, fy + 13 - flicker * 0.4);
+            ctx.quadraticCurveTo(fx + 9, fy + 27, fx, fy + 40);
+            ctx.quadraticCurveTo(fx - 9, fy + 27, fx, fy + 13 - flicker * 0.4);
+            ctx.fill();
+
+            ctx.fillStyle = '#291206';
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(fx - 24, fy + 52, 48, 10, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#c68b63';
+            ctx.strokeStyle = '#3b1d0e';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(fx + 4, fy + 51, 18, 7, 3.5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function renderMainScene(time) {
+            if (!state.started) return;
+
+            const W = mainCanvas.width;
+            const H = mainCanvas.height;
+            const cell = getCell(state.x, state.y);
+            if (!cell) return;
+
+            const lx = state.lightNX * W;
+            const ly = state.lightNY * H;
+            const beamRadius = Math.max(W, H) * 0.34;
+            // Параллакс-смещение сцены при повороте фонаря влево/вправо, сохраняющее точность хитбоксов
+            const yaw = getLanternYaw(state.lightNX);
+            const panX = -yaw * W * 0.055;
+
+            ctx.clearRect(0, 0, W, H);
+
+            // 1. Фон и пол погреба
+            ctx.fillStyle = '#070304';
+            ctx.fillRect(0, 0, W, H);
+
+            const floorGrad = ctx.createLinearGradient(0, H * 0.62, 0, H);
+            floorGrad.addColorStop(0, '#180c10');
+            floorGrad.addColorStop(0.5, '#261319');
+            floorGrad.addColorStop(1, '#0e0608');
+            ctx.fillStyle = floorGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, H * 0.66);
+            ctx.lineTo(W, H * 0.66);
+            ctx.lineTo(W, H);
+            ctx.lineTo(0, H);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(8, 3, 5, 0.78)';
+            ctx.lineWidth = 1.6;
+            for (let i = -3; i <= 3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(W * 0.5 + panX * 0.6 + i * W * 0.06, H * 0.62);
+                ctx.lineTo(W * 0.5 + panX * 1.1 + i * W * 0.24, H);
+                ctx.stroke();
+            }
+            [0.73, 0.81, 0.9].forEach((fy) => {
+                ctx.beginPath();
+                ctx.moveTo(0, H * fy);
+                ctx.lineTo(W, H * fy);
+                ctx.stroke();
+            });
+
+            // 2. Боковые стены и своды мудехар
+            const wallGrad = ctx.createLinearGradient(0, 0, 0, H * 0.7);
+            wallGrad.addColorStop(0, '#33181e');
+            wallGrad.addColorStop(0.7, '#1d0d11');
+            wallGrad.addColorStop(1, '#0c0507');
+
+            ctx.fillStyle = wallGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(W * 0.31 + panX * 0.45, H * 0.22);
+            ctx.lineTo(W * 0.31 + panX * 0.45, H * 0.63);
+            ctx.lineTo(0, H * 0.72);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(W, 0);
+            ctx.lineTo(W * 0.69 + panX * 0.45, H * 0.22);
+            ctx.lineTo(W * 0.69 + panX * 0.45, H * 0.63);
+            ctx.lineTo(W, H * 0.72);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#6e3518';
+            [
+                { yTop: -H * 0.06, ySide: H * 0.08, xOff: 0, lw: 14 },
+                { yTop: H * 0.03, ySide: H * 0.14, xOff: W * 0.12, lw: 10 },
+                { yTop: H * 0.1, ySide: H * 0.19, xOff: W * 0.22, lw: 7 },
+                { yTop: H * 0.15, ySide: H * 0.22, xOff: W * 0.29, lw: 5 }
+            ].forEach((arch) => {
+                ctx.lineWidth = arch.lw;
+                ctx.beginPath();
+                ctx.moveTo(arch.xOff, arch.ySide);
+                ctx.quadraticCurveTo(W * 0.5 + panX * 0.35, arch.yTop, W - arch.xOff, arch.ySide);
+                ctx.stroke();
+            });
+
+            // 3. Относительные направления строго по текущему взгляду (state.dir)
+            // Вперёд = state.dir, Влево = (state.dir + 3) % 4, Вправо = (state.dir + 1) % 4
+            const dirFront = state.dir;
+            const dirLeft = (state.dir + 3) % 4;
+            const dirRight = (state.dir + 1) % 4;
+
+            const hasFront = Boolean(cell.open[dirFront]);
+            const hasLeft = Boolean(cell.open[dirLeft]);
+            const hasRight = Boolean(cell.open[dirRight]);
+
+            // Задняя стена
+            const backLeft = W * 0.31 + panX * 0.45;
+            const backWidth = W * 0.38;
+            ctx.fillStyle = '#210f14';
+            ctx.fillRect(backLeft, H * 0.22, backWidth, H * 0.41);
+            ctx.strokeStyle = '#5c2d16';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(backLeft, H * 0.22, backWidth, H * 0.41);
+
+            ctx.strokeStyle = 'rgba(10, 4, 6, 0.75)';
+            ctx.lineWidth = 1.5;
+            for (let row = 1; row <= 5; row++) {
+                const ry = H * (0.22 + row * 0.068);
+                ctx.beginPath();
+                ctx.moveTo(backLeft, ry);
+                ctx.lineTo(backLeft + backWidth, ry);
+                ctx.stroke();
+            }
+
+            if (!hasFront && !cell.isExit) {
+                drawBottleWallNiche(ctx, backLeft + backWidth * 0.13, H * 0.28, backWidth * 0.74, H * 0.27, 9, 5);
+            }
+
+            // 4. Кликабельные проходы: отрисовываем дверь/арку ТОЛЬКО там, где в клетке открыт проход
+            const hitRegions = [];
+
+            if (cell.isExit) {
+                ctx.save();
+                ctx.translate(panX * 0.45, 0);
+                drawBanquetHallInterior(ctx, W, H, time);
+                ctx.restore();
+            } else if (hasFront) {
+                const nextFront = getCell(state.x + DIR_DX[dirFront], state.y + DIR_DY[dirFront]);
+                const isExitDoor = Boolean(nextFront && nextFront.isExit);
+                const cx = W * 0.5 + panX * 0.55;
+                const cy = H * 0.46;
+                const isLit = Math.hypot(cx - lx, cy - ly) < beamRadius * 0.96;
+                const isHov = state.hoveredRegion && state.hoveredRegion.id === 'door_front';
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                drawArchwayDoor(ctx, () => {
+                    ctx.beginPath();
+                    ctx.moveTo(-W * 0.11, H * 0.17);
+                    ctx.lineTo(-W * 0.11, -H * 0.05);
+                    ctx.quadraticCurveTo(0, -H * 0.21, W * 0.11, -H * 0.05);
+                    ctx.lineTo(W * 0.11, H * 0.17);
+                    ctx.closePath();
+                }, isExitDoor, isHov, isLit, isExitDoor);
+                ctx.restore();
+
+                hitRegions.push({
+                    id: 'door_front',
+                    type: 'door',
+                    slot: 'front',
+                    dir: dirFront,
+                    x: cx - W * 0.12,
+                    y: cy - H * 0.18,
+                    w: W * 0.24,
+                    h: H * 0.35
+                });
+            }
+
+            // 5. Левый сектор (относительно взгляда: dirLeft) — дверь только если hasLeft, иначе штабель бочек
+            if (hasLeft) {
+                const nextLeft = getCell(state.x + DIR_DX[dirLeft], state.y + DIR_DY[dirLeft]);
+                const isLeftExit = Boolean(nextLeft && nextLeft.isExit);
+                const cx = W * 0.17 + panX * 0.75;
+                const cy = H * 0.48;
+                const isLit = Math.hypot(cx - lx, cy - ly) < beamRadius * 0.98;
+                const isHov = state.hoveredRegion && state.hoveredRegion.id === 'door_left';
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                drawArchwayDoor(ctx, () => {
+                    ctx.beginPath();
+                    ctx.moveTo(-W * 0.075, H * 0.19);
+                    ctx.lineTo(-W * 0.075, -H * 0.09);
+                    ctx.quadraticCurveTo(0, -H * 0.22, W * 0.075, -H * 0.07);
+                    ctx.lineTo(W * 0.075, H * 0.16);
+                    ctx.closePath();
+                }, isLeftExit || ((state.x + state.y + dirLeft) % 2 === 1), isHov, isLit, isLeftExit);
+                ctx.restore();
+
+                hitRegions.push({
+                    id: 'door_left',
+                    type: 'door',
+                    slot: 'left',
+                    dir: dirLeft,
+                    x: cx - W * 0.085,
+                    y: cy - H * 0.18,
+                    w: W * 0.17,
+                    h: H * 0.37
+                });
+
+                drawLargeSideBarrel(ctx, 'left', W * 0.03 + panX * 0.85, H * 0.62, W * 0.045, H * 0.15, W * 0.08);
+            } else {
+                const bxShift = panX * 0.8;
+                drawLargeSideBarrel(ctx, 'left', W * 0.15 + bxShift, H * 0.56, W * 0.04, H * 0.11, W * 0.13);
+                drawLargeSideBarrel(ctx, 'left', W * 0.15 + bxShift, H * 0.36, W * 0.038, H * 0.1, W * 0.13);
+                drawLargeSideBarrel(ctx, 'left', W * 0.045 + bxShift, H * 0.61, W * 0.055, H * 0.15, W * 0.12);
+                drawLargeSideBarrel(ctx, 'left', W * 0.045 + bxShift, H * 0.34, W * 0.05, H * 0.135, W * 0.12);
+            }
+
+            // 6. Правый сектор (относительно взгляда: dirRight) — дверь только если hasRight, иначе штабель бочек
+            if (hasRight) {
+                const nextRight = getCell(state.x + DIR_DX[dirRight], state.y + DIR_DY[dirRight]);
+                const isRightExit = Boolean(nextRight && nextRight.isExit);
+                const cx = W * 0.83 + panX * 0.75;
+                const cy = H * 0.48;
+                const isLit = Math.hypot(cx - lx, cy - ly) < beamRadius * 0.98;
+                const isHov = state.hoveredRegion && state.hoveredRegion.id === 'door_right';
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                drawArchwayDoor(ctx, () => {
+                    ctx.beginPath();
+                    ctx.moveTo(-W * 0.075, H * 0.16);
+                    ctx.lineTo(-W * 0.075, -H * 0.07);
+                    ctx.quadraticCurveTo(0, -H * 0.22, W * 0.075, -H * 0.09);
+                    ctx.lineTo(W * 0.075, H * 0.19);
+                    ctx.closePath();
+                }, isRightExit || ((state.x + state.y + dirRight) % 2 === 0), isHov, isLit, isRightExit);
+                ctx.restore();
+
+                hitRegions.push({
+                    id: 'door_right',
+                    type: 'door',
+                    slot: 'right',
+                    dir: dirRight,
+                    x: cx - W * 0.085,
+                    y: cy - H * 0.18,
+                    w: W * 0.17,
+                    h: H * 0.37
+                });
+
+                drawLargeSideBarrel(ctx, 'right', W * 0.97 + panX * 0.85, H * 0.62, W * 0.045, H * 0.15, W * 0.08);
+            } else {
+                const bxShift = panX * 0.8;
+                drawLargeSideBarrel(ctx, 'right', W * 0.85 + bxShift, H * 0.56, W * 0.04, H * 0.11, W * 0.13);
+                drawLargeSideBarrel(ctx, 'right', W * 0.85 + bxShift, H * 0.36, W * 0.038, H * 0.1, W * 0.13);
+                drawLargeSideBarrel(ctx, 'right', W * 0.955 + bxShift, H * 0.61, W * 0.055, H * 0.15, W * 0.12);
+                drawLargeSideBarrel(ctx, 'right', W * 0.955 + bxShift, H * 0.34, W * 0.05, H * 0.135, W * 0.12);
+            }
+
+            // Паутина под сводами
+            drawCobwebs(ctx, W, H);
+
+            // Золотая нить Ариадны на полу
+            ctx.save();
+            ctx.strokeStyle = 'rgba(234, 179, 8, 0.58)';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([7, 6]);
+            ctx.beginPath();
+            ctx.moveTo(W * 0.5 + panX * 0.9, H * 0.98);
+            ctx.quadraticCurveTo(W * 0.47 + panX * 0.75, H * 0.82, W * 0.51 + panX * 0.55, H * 0.66);
+            ctx.stroke();
+            ctx.restore();
+
+            // 7. Табличка на бочке или стене (размещаем в свободном от дверей месте)
+            if (cell.plaqueId) {
+                let px = W * 0.5 + panX * 0.5;
+                let py = H * 0.42;
+                if (hasFront || cell.isExit) {
+                    if (!hasLeft) {
+                        px = W * 0.11 + panX * 0.75;
+                        py = H * 0.54;
+                    } else if (!hasRight) {
+                        px = W * 0.89 + panX * 0.75;
+                        py = H * 0.54;
+                    } else {
+                        px = W * 0.31 + panX * 0.55;
+                        py = H * 0.52;
+                    }
+                }
+                const pw = Math.max(58, W * 0.11);
+                const ph = Math.max(30, H * 0.085);
+                const isRead = state.readPlaques.has(cell.plaqueId);
+                const isLit = Math.hypot(px - lx, py - ly) < beamRadius * 0.98;
+                const isHov = state.hoveredRegion && state.hoveredRegion.id === 'plaque';
+                const isActive = state.activePlaqueId === cell.plaqueId;
+
+                drawWoodenPlaque(ctx, px, py, pw, ph, isRead, isHov, isLit, isActive);
+
+                hitRegions.push({
+                    id: 'plaque',
+                    type: 'plaque',
+                    plaqueId: cell.plaqueId,
+                    x: px - pw * 0.55,
+                    y: py - ph * 0.6,
+                    w: pw * 1.1,
+                    h: ph * 1.2
+                });
+            }
+
+            state.hitRegions = hitRegions;
+
+            // 8. Тёмная маска погреба вне конуса фонаря + тёплый свет
+            const flickerR = beamRadius + Math.sin(time * 0.01) * 4;
+            const darkMask = ctx.createRadialGradient(lx, ly, flickerR * 0.15, lx, ly, flickerR * 1.18);
+            darkMask.addColorStop(0, 'rgba(0, 0, 0, 0.02)');
+            darkMask.addColorStop(0.52, 'rgba(3, 2, 3, 0.35)');
+            darkMask.addColorStop(0.84, 'rgba(2, 1, 2, 0.93)');
+            darkMask.addColorStop(1, 'rgba(1, 1, 1, 0.988)');
+
+            ctx.fillStyle = darkMask;
+            ctx.fillRect(0, 0, W, H);
+
+            const warmLight = ctx.createRadialGradient(lx, ly, 4, lx, ly, flickerR * 0.9);
+            warmLight.addColorStop(0, 'rgba(251, 191, 36, 0.24)');
+            warmLight.addColorStop(0.55, 'rgba(180, 83, 9, 0.08)');
+            warmLight.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = warmLight;
+            ctx.fillRect(0, 0, W, H);
+
+            // 9. Вытянутая рука с кованым фонарём
+            drawFirstPersonLanternArm(ctx, W, H, lx, ly, time);
+        }
+
+        /* =====================================================================
+           6. ВЗАИМОДЕЙСТВИЕ С ХОЛСТОМ (НЕ БЛОКИРУЕТСЯ НИЖНЕЙ КАРТОЧКОЙ ВИНА)
+           ===================================================================== */
+        function getCanvasPoint(e) {
+            const rect = mainCanvas.getBoundingClientRect();
+            const scaleX = mainCanvas.width / rect.width;
+            const scaleY = mainCanvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY,
+                nx: Math.max(0.03, Math.min(0.97, (e.clientX - rect.left) / rect.width)),
+                ny: Math.max(0.05, Math.min(0.92, (e.clientY - rect.top) / rect.height))
+            };
+        }
+
+        function findHitRegion(px, py) {
+            for (let i = state.hitRegions.length - 1; i >= 0; i--) {
+                const r = state.hitRegions[i];
+                if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+                    return r;
+                }
+            }
+            return null;
+        }
+
+        mainCanvas.addEventListener('pointermove', (e) => {
+            if (!state.started || state.victoryModalOpen) return;
+            const pt = getCanvasPoint(e);
+            const moveDist = Math.hypot(pt.nx - state.lightNX, pt.ny - state.lightNY);
+            if (moveDist > 0.004) {
+                SoundFX.onLanternMove(moveDist);
+            }
+            state.lightNX = pt.nx;
+            state.lightNY = pt.ny;
+            state.hoveredRegion = findHitRegion(pt.x, pt.y);
+            mainCanvas.style.cursor = state.hoveredRegion ? 'pointer' : 'crosshair';
+        });
+
+        mainCanvas.addEventListener('pointerdown', (e) => {
+            if (!state.started || state.victoryModalOpen) return;
+            const pt = getCanvasPoint(e);
+            state.lightNX = pt.nx;
+            state.lightNY = pt.ny;
+            state.hoveredRegion = findHitRegion(pt.x, pt.y);
+        });
+
+        mainCanvas.addEventListener('click', (e) => {
+            if (!state.started || state.victoryModalOpen) return;
+            const pt = getCanvasPoint(e);
+            state.lightNX = pt.nx;
+            state.lightNY = pt.ny;
+            const hit = findHitRegion(pt.x, pt.y);
+            if (!hit) return;
+
+            if (hit.type === 'plaque') {
+                if (state.activePlaqueId === hit.plaqueId) {
+                    closePlaqueDrawer();
+                } else {
+                    openPlaqueDrawer(hit.plaqueId);
+                }
+            } else if (hit.type === 'door') {
+                moveThroughDoor(hit.dir);
+            }
+        });
+
+        /* =====================================================================
+           7. МИНИ-КАРТА В ПРАВОМ НИЖНЕМ БЛОКЕ ПОД СЦЕНОЙ + ПОЛНАЯ КАРТА ПОБЕДЫ
+           ===================================================================== */
+        function drawMiniMap() {
+            const c = document.getElementById('miniMapCanvas');
+            if (!c) return;
+            const mctx = c.getContext('2d');
+            const W = c.width;
+            const H = c.height;
+            mctx.clearRect(0, 0, W, H);
+
+            const pad = 8;
+            const step = (W - pad * 2) / GRID_SIZE;
+
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const key = cellKey(x, y);
+                    const rx = pad + x * step;
+                    const ry = pad + y * step;
+
+                    if (state.visited.has(key)) {
+                        const isDead = state.deadEnds.has(key);
+                        mctx.fillStyle = isDead ? 'rgba(153, 27, 27, 0.55)' : 'rgba(69, 32, 16, 0.85)';
+                        mctx.fillRect(rx + 2, ry + 2, step - 4, step - 4);
+                        mctx.strokeStyle = isDead ? '#ef4444' : '#b45309';
+                        mctx.lineWidth = 1;
+                        mctx.strokeRect(rx + 2, ry + 2, step - 4, step - 4);
+                    } else if (state.spotted.has(key)) {
+                        mctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+                        mctx.fillRect(rx + 3.5, ry + 3.5, step - 7, step - 7);
+                        mctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+                        mctx.setLineDash([2, 2]);
+                        mctx.strokeRect(rx + 3.5, ry + 3.5, step - 7, step - 7);
+                        mctx.setLineDash([]);
+                    }
+                }
+            }
+
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const key = cellKey(x, y);
+                    if (!state.visited.has(key)) continue;
+                    const cell = getCell(x, y);
+                    const cx = pad + (x + 0.5) * step;
+                    const cy = pad + (y + 0.5) * step;
+
+                    for (let d = 0; d < 4; d++) {
+                        if (!cell.open[d]) continue;
+                        const nx = x + DIR_DX[d];
+                        const ny = y + DIR_DY[d];
+                        const nKey = cellKey(nx, ny);
+                        const ncx = pad + (nx + 0.5) * step;
+                        const ncy = pad + (ny + 0.5) * step;
+
+                        mctx.strokeStyle = state.visited.has(nKey) ? '#d97706' : 'rgba(245, 158, 11, 0.45)';
+                        mctx.lineWidth = 2.6;
+                        mctx.beginPath();
+                        mctx.moveTo(cx, cy);
+                        mctx.lineTo((cx + ncx) * 0.5, (cy + ncy) * 0.5);
+                        mctx.stroke();
+                    }
+                }
+            }
+
+            if (state.history.length > 1) {
+                mctx.strokeStyle = '#fde047';
+                mctx.lineWidth = 1.6;
+                mctx.beginPath();
+                state.history.forEach((h, idx) => {
+                    const hx = pad + (h.x + 0.5) * step;
+                    const hy = pad + (h.y + 0.5) * step;
+                    if (idx === 0) mctx.moveTo(hx, hy);
+                    else mctx.lineTo(hx, hy);
+                });
+                mctx.stroke();
+            }
+
+            state.deadEnds.forEach((key) => {
+                const [dx, dy] = key.split(',').map(Number);
+                const cx = pad + (dx + 0.5) * step;
+                const cy = pad + (dy + 0.5) * step;
+                const r = step * 0.22;
+                mctx.strokeStyle = '#f87171';
+                mctx.lineWidth = 1.7;
+                mctx.beginPath();
+                mctx.moveTo(cx - r, cy - r);
+                mctx.lineTo(cx + r, cy + r);
+                mctx.moveTo(cx + r, cy - r);
+                mctx.lineTo(cx - r, cy + r);
+                mctx.stroke();
+            });
+
+            const px = pad + (state.x + 0.5) * step;
+            const py = pad + (state.y + 0.5) * step;
+            const ang = (state.dir - 1) * (Math.PI * 0.5);
+
+            mctx.save();
+            mctx.translate(px, py);
+            mctx.rotate(ang);
+            mctx.fillStyle = '#fef08a';
+            mctx.beginPath();
+            mctx.moveTo(step * 0.34, 0);
+            mctx.lineTo(-step * 0.22, -step * 0.22);
+            mctx.lineTo(-step * 0.12, 0);
+            mctx.lineTo(-step * 0.22, step * 0.22);
+            mctx.closePath();
+            mctx.fill();
+            mctx.restore();
+        }
+
+        function drawFullMazeVictory() {
+            const c = document.getElementById('fullMazeCanvas');
+            if (!c) return;
+            const fctx = c.getContext('2d');
+            const W = c.width;
+            const H = c.height;
+            fctx.clearRect(0, 0, W, H);
+
+            const pad = 16;
+            const step = (W - pad * 2) / GRID_SIZE;
+
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const cell = getCell(x, y);
+                    const cx = pad + (x + 0.5) * step;
+                    const cy = pad + (y + 0.5) * step;
+
+                    for (let d = 0; d < 4; d++) {
+                        if (!cell.open[d]) continue;
+                        const nx = x + DIR_DX[d];
+                        const ny = y + DIR_DY[d];
+                        const ncx = pad + (nx + 0.5) * step;
+                        const ncy = pad + (ny + 0.5) * step;
+                        fctx.strokeStyle = '#78350f';
+                        fctx.lineWidth = 6;
+                        fctx.beginPath();
+                        fctx.moveTo(cx, cy);
+                        fctx.lineTo(ncx, ncy);
+                        fctx.stroke();
+                    }
+                }
+            }
+
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const cell = getCell(x, y);
+                    const rx = pad + x * step;
+                    const ry = pad + y * step;
+                    const key = cellKey(x, y);
+                    const openCount = cell.open.filter(Boolean).length;
+                    const isStart = (x === START_CELL.x && y === START_CELL.y);
+                    const isDead = (openCount === 1 && !isStart && !cell.isExit);
+
+                    fctx.fillStyle = cell.isExit
+                        ? '#15803d'
+                        : isDead
+                            ? '#7f1d1d'
+                            : state.visited.has(key)
+                                ? '#78350f'
+                                : '#291519';
+                    fctx.fillRect(rx + 4, ry + 4, step - 8, step - 8);
+                    fctx.strokeStyle = cell.isExit ? '#4ade80' : '#d97706';
+                    fctx.lineWidth = 1.4;
+                    fctx.strokeRect(rx + 4, ry + 4, step - 8, step - 8);
+
+                    if (isDead) {
+                        const cx = rx + step * 0.5;
+                        const cy = ry + step * 0.5;
+                        const r = step * 0.2;
+                        fctx.strokeStyle = '#fca5a5';
+                        fctx.lineWidth = 2;
+                        fctx.beginPath();
+                        fctx.moveTo(cx - r, cy - r);
+                        fctx.lineTo(cx + r, cy + r);
+                        fctx.moveTo(cx + r, cy - r);
+                        fctx.lineTo(cx - r, cy + r);
+                        fctx.stroke();
+                    }
+                }
+            }
+
+            if (state.history.length > 1) {
+                fctx.strokeStyle = '#fde047';
+                fctx.lineWidth = 3;
+                fctx.lineCap = 'round';
+                fctx.lineJoin = 'round';
+                fctx.beginPath();
+                state.history.forEach((h, idx) => {
+                    const hx = pad + (h.x + 0.5) * step;
+                    const hy = pad + (h.y + 0.5) * step;
+                    if (idx === 0) fctx.moveTo(hx, hy);
+                    else fctx.lineTo(hx, hy);
+                });
+                fctx.stroke();
+            }
+
+            const sx = pad + (START_CELL.x + 0.5) * step;
+            const sy = pad + (START_CELL.y + 0.5) * step;
+            fctx.fillStyle = '#fbbf24';
+            fctx.beginPath();
+            fctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+            fctx.fill();
+
+            const ex = pad + (EXIT_CELL.x + 0.5) * step;
+            const ey = pad + (EXIT_CELL.y + 0.5) * step;
+            fctx.fillStyle = '#4ade80';
+            fctx.beginPath();
+            fctx.arc(ex, ey, 5.5, 0, Math.PI * 2);
+            fctx.fill();
+        }
+
+        function closePlaqueDrawer(silent = false) {
+            const wasOpen = Boolean(state.activePlaqueId);
+            state.activePlaqueId = null;
+            document.getElementById('plaqueDrawer').classList.add('hidden');
+            document.getElementById('controlsLeftCol').classList.remove('hidden');
+            document.getElementById('controlsRightCol').classList.remove('hidden');
+            if (wasOpen && !silent) {
+                SoundFX.plaqueClose();
+            }
+        }
+
+        /* =====================================================================
+           8. ЦИКЛ АНИМАЦИИ И КЛАВИАТУРА
+           ===================================================================== */
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!document.getElementById('plaqueDrawer').classList.contains('hidden')) {
+                    closePlaqueDrawer();
+                } else if (!document.getElementById('victoryModal').classList.contains('hidden')) {
+                    closeVictoryModal();
+                }
+                return;
+            }
+            if (state.started && !state.victoryModalOpen && (e.key === 'Backspace' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S')) {
+                e.preventDefault();
+                stepBack();
+            }
+        });
+
+        function animationLoop(time) {
+            renderMainScene(time);
+            requestAnimationFrame(animationLoop);
+        }
+
+        window.onload = function () {
+            updateSoundUI();
+            drawMiniMap();
+            requestAnimationFrame(animationLoop);
+        };
+    </script>
+</body>
+</html>
